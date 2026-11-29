@@ -30,8 +30,17 @@ if (typeof document !== 'undefined') document.addEventListener('click', event =>
   if (!button) return;
   const gallery = button.closest('[data-gallery]');
   const photo = gallery.querySelector('.gallery-main');
-  photo.src = button.dataset.galleryPhoto;
+  const nextSrc = button.dataset.galleryPhoto;
+  photo.src = nextSrc;
   photo.alt = button.dataset.photoAlt;
+  const webpSource = photo.closest('picture')?.querySelector('source[type="image/webp"]');
+  if (webpSource) {
+    if (/^\/images\/.+\.(png|jpe?g)$/i.test(nextSrc)) {
+      webpSource.srcset = nextSrc.replace(/\.(png|jpe?g)$/i, '.webp');
+    } else {
+      webpSource.remove();
+    }
+  }
   if (button.dataset.photoWidth) {
     photo.width = Number(button.dataset.photoWidth);
     photo.height = Number(button.dataset.photoHeight);

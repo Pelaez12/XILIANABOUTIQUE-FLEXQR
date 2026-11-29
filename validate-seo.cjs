@@ -26,7 +26,7 @@ const productSource = fs.readFileSync(path.join(__dirname, 'products.js'), 'utf8
 const products = JSON.parse(productSource.match(/export const products = ([\s\S]*?);\s*export const categories/)[1]);
 const categories = JSON.parse(productSource.match(/export const categories = ([\s\S]*?);/)[1]);
 const accessories = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/accessories.json'), 'utf8'));
-const expectedPages = 2 + categories.filter(category => category !== 'Todos').length + products.length + accessories.length;
+const expectedPages = 2 + categories.filter(category => category !== 'Todos').length + 2 + products.length + accessories.length;
 assert.equal(pages.length, expectedPages);
 let schemas = 0;
 let galleryPhotos = 0;
@@ -97,5 +97,13 @@ for (const accessory of accessories) {
   assert.equal((html.match(/data-gallery-photo=/g) || []).length, accessory.fotos_web.length > 1 ? accessory.fotos_web.length : 0, `Miniaturas incorrectas: ${accessory.nombre}`);
 }
 assert(fs.readFileSync(path.join(output, 'colecciones/cortos-con-brillo/index.html'), 'utf8').includes('data-id="57"'));
+assert(fs.existsSync(path.join(output, 'colecciones/brallete/index.html')));
+assert(fs.existsSync(path.join(output, 'colecciones/faldas/index.html')));
+assert(fs.existsSync(path.join(output, 'images/colecciones/bandage.jpg')));
+assert(fs.existsSync(path.join(output, 'images/colecciones/brallete.jpg')));
+assert(fs.existsSync(path.join(output, 'images/colecciones/faldas.jpg')));
+assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('/images/colecciones/bandage.jpg'));
+assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('/colecciones/brallete/'));
+assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('/colecciones/faldas/'));
 assert(!fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('data-id="58"'));
 console.log(`SEO validado: ${expectedPages} páginas, ${expectedPages} bloques JSON-LD, ${galleryPhotos} imágenes de sitemap y todos los enlaces locales presentes.`);

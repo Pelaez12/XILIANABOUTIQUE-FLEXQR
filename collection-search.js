@@ -4,7 +4,12 @@ if (searchArea) {
   const list = document.querySelector('#collection-suggestions');
   const counter = document.querySelector('#collection-count');
   const empty = document.querySelector('.collection-empty');
-  const cards = [...document.querySelectorAll('#collection-products .product-card')];
+  const emptyTitle = empty?.querySelector('h2');
+  const emptyBody = empty?.querySelector('p');
+  const clearBtn = document.querySelector('#clear-collection-search');
+  const defaultEmptyTitle = emptyTitle?.textContent || '';
+  const defaultEmptyBody = emptyBody?.textContent || '';
+  let cards = [...document.querySelectorAll('#collection-products .product-card')];
   const normalize = text => text.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let suggestions = [];
   let active = -1;
@@ -21,9 +26,22 @@ if (searchArea) {
     const term = normalize(input.value.trim());
     const words = term.split(/\s+/).filter(Boolean);
     const eligible = cards.filter(card => card.dataset.stockArchived !== 'true');
-    const matches = eligible.filter(card => words.every(word => normalize(card.dataset.name).includes(word)));
+    const matches = eligible.filter(card => {
+      const hay = normalize(`${card.dataset.name || ''} ${card.dataset.colors || ''} ${card.dataset.sizes || ''} ${card.dataset.productCode || ''}`);
+      return words.every(word => hay.includes(word));
+    });
     cards.forEach(card => { card.hidden = !matches.includes(card); });
-    counter.textContent = term ? `${matches.length} de ${eligible.length} modelos para tu búsqueda` : `${eligible.length} modelos en esta colección`;
+    counter.textContent = term
+      ? `${matches.length} de ${eligible.length} modelos para tu búsqueda`
+      : `${eligible.length} ${eligible.length === 1 ? 'modelo' : 'modelos'} en esta colección`;
+    const isCollectionEmpty = eligible.length === 0 && !term;
+    if (emptyTitle && emptyBody) {
+      emptyTitle.textContent = isCollectionEmpty ? 'Próximamente modelos en línea.' : defaultEmptyTitle;
+      emptyBody.textContent = isCollectionEmpty
+        ? 'Por el momento no hay modelos publicados en línea en esta colección. Consúltanos por WhatsApp para conocer disponibilidad en tienda.'
+        : defaultEmptyBody;
+    }
+    if (clearBtn) clearBtn.hidden = isCollectionEmpty;
     empty.hidden = matches.length > 0;
     suggestions = term ? matches.slice(0, 6) : [];
     list.replaceChildren();
@@ -54,8 +72,15 @@ if (searchArea) {
     input.focus();
   }
 
-  document.addEventListener('stock-availability-updated', () => filter(false));
-  input.addEventListener('input', () => filter());
+  document.addEventListener('stock-availability-updated', () => {
+    cards = [...document.querySelectorAll('#collection-products .product-card')];
+    filter(false);
+  });
+  let searchDebounce = null;
+  input.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => filter(), 150);
+  });
   input.addEventListener('focus', () => filter());
   input.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); closeSuggestions(); return; }

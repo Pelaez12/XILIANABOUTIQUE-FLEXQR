@@ -61,6 +61,7 @@ function consultColorHex(name){
  if(/plateado|plata/.test(c))return '#aeb6bf';if(/azul noche|marino|azul/.test(c))return '#1e3a8a';
  if(/celeste|turquesa/.test(c))return '#38bdf8';if(/rosa|fucsia/.test(c))return '#ec4899';
  if(/lila|morado/.test(c))return '#7e22ce';if(/camel|nude|beige/.test(c))return '#c8a982';
+ if(/marron|chocolate|cafe|tabaco|canela/.test(c))return '#6b3e26';
  if(/multicolor/.test(c))return 'conic-gradient(#d8344c,#eab308,#10b981,#2563eb,#9333ea,#d8344c)';
  return '#7c7366';
 }

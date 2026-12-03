@@ -29,5 +29,5 @@ if (!motionPreference.matches && 'IntersectionObserver' in window) {
 
 introFinished.then(startVideo);
 document.querySelector('[data-replay-intro]')?.addEventListener('click',()=>playBrandIntro(true).then(startVideo));
-import('./stock-availability.js?v=colors-sync-20261128').catch(() => {});
+import('./stock-availability.js?v=enterizos-20261203').catch(() => {});
 

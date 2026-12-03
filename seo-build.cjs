@@ -54,6 +54,7 @@ module.exports = async function buildSEO(output) {
     ['Accesorios', '/colecciones/accesorios/'],
     ['Brallete', '/colecciones/brallete/'],
     ['Faldas', '/colecciones/faldas/'],
+    ['Enterizos', '/colecciones/enterizos/'],
     ['Liquidación', categoryPath('Liquidación')],
   ];
   const categoryLinks = `<nav class="collection-links" aria-label="Colecciones de Xiliana Boutique">${categoryLinkItems.map(([label, href]) => `<a href="${href}">${escape(label)}</a>`).join('')}</nav>`;
@@ -83,7 +84,7 @@ module.exports = async function buildSEO(output) {
   const cards = items => withWebpPictures(items.map(p => `<article class="product-card${isSale(p) ? ' is-sale' : ''}" data-name="${escape(p.name)}" data-catalog-id="${escape(catalogIdOf(p))}" data-product-code="${escape(garmentCode(p))}"><a class="product-open" href="${productPath(p)}" data-id="${p.id}" aria-label="Ver ${escape(p.name)}"><span class="product-image"><img src="${image(p)}" alt="${escape(p.name)}" ${dimensions(p)} loading="lazy" decoding="async" /></span><span class="product-meta"><span class="category">${saleCategory(p)}</span><span class="view-link">Ver producto ↗</span></span><h2 class="product-name">${escape(p.name)}</h2><span class="price${isSale(p) ? ' price--sale' : ''}">${money(p.price)}${p.originalPrice ? `<del>${money(p.originalPrice)}</del>` : ''}</span><span class="product-code">Cód. ${escape(garmentCode(p))}</span></a></article>`).join(''));
   const itemList = items => ({ '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: base + productPath(p) })) });
   const recommendations = current => {
-    if (/^(Bralette|Falda|Top)\b/i.test(current.name)) return '';
+    if (/^(Bralette|Falda|Top|Enterizo)\b/i.test(current.name)) return '';
     const suggestions = recommendProducts(current, products);
     if (!suggestions.length) return '';
     return withWebpPictures(`<section class="product-recommendations" aria-labelledby="recommendations-title"><div class="recommendations-heading"><div><h2 id="recommendations-title">Si te gustó este vestido…</h2><p>Estos también te pueden encantar. Encuentra otro look que vaya contigo.</p></div><a href="${categoryPath(current.category)}">Explorar ${escape(current.category.toLowerCase())} ↗</a></div><div class="recommendations-navigation"><p id="recommendations-hint">Desliza para descubrir más vestidos ↔</p><div class="recommendations-arrows" hidden><button type="button" data-recommendations-prev aria-label="Ver vestidos anteriores" aria-controls="recommendations-track">←</button><button type="button" data-recommendations-next aria-label="Ver más vestidos recomendados" aria-controls="recommendations-track">→</button></div></div><div class="recommendations-grid" id="recommendations-track" tabindex="0" role="region" aria-label="Vestidos recomendados, fila desplazable" aria-describedby="recommendations-hint">${suggestions.map(({product: p, reason}) => `<article class="product-card recommendation-card" data-catalog-id="${escape(catalogIdOf(p))}" data-product-code="${escape(garmentCode(p))}"><a class="product-open" href="${productPath(p)}" aria-label="Ver ${escape(p.name)}"><span class="product-image"><img src="${image(p)}" alt="${escape(p.name)}, vista de frente" ${dimensions(p)} loading="lazy" decoding="async" /></span><span class="recommendation-reason">${escape(reason)}</span><h3 class="product-name">${escape(p.name)}</h3><span class="price${isSale(p) ? ' price--sale' : ''}">${money(p.price)}${p.originalPrice ? `<del>${money(p.originalPrice)}</del>` : ''}</span><span class="product-code">Cód. ${escape(garmentCode(p))}</span><span class="recommendation-link">Descubrir vestido ↗</span></a></article>`).join('')}</div><script type="module" src="/recommendations-carousel.js"></script></section>`);
@@ -96,7 +97,7 @@ module.exports = async function buildSEO(output) {
       '<script type="module" src="/order-trigger.js?v=colors-sync-20261128"></script>',
       pageOpts.hasGallery ? '<script type="module" src="/gallery.js?v=colors-sync-20261128"></script>' : '',
       pageOpts.hasSearch ? '<script type="module" src="/collection-search.js?v=colors-sync-20261128"></script>' : '',
-      '<script type="module" src="/stock-availability.js?v=colors-sync-20261128"></script>',
+      '<script type="module" src="/stock-availability.js?v=enterizos-20261203"></script>',
     ].filter(Boolean).join('');
     return `<!doctype html><html lang="es-PE"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content="${escape(description)}" /><meta name="robots" content="index,follow,max-image-preview:large" /><meta name="theme-color" content="#111111" /><title>${escape(title)}</title><link rel="preconnect" href="https://stock.comunidadfortaleza.com" crossorigin /><link rel="icon" type="image/png" href="/images/xiliana-logo-gold-black.png" /><link rel="stylesheet" href="/styles.css" /><link rel="stylesheet" href="/experience.css?v=colors-sync-20261128" />${head(title, description, urlPath, photo, data)}</head><body>${header}<main class="seo-product">${body}</main>${footer}${scripts}</body></html>`;
   };
@@ -118,6 +119,7 @@ module.exports = async function buildSEO(output) {
   tiles.push({ label: 'Accesorios', subtitle: 'De fantasía', href: '/colecciones/accesorios/', photo: pendientes[0].fotos_web[0].replace(/^\.\//, '/'), dimensions: 'width="497" height="1049"', count: pendientes.length, kind: 'accessories' });
   tiles.push({ label: 'Brallete', href: '/colecciones/brallete/', photo: '/images/colecciones/brallete.jpg', dimensions: 'width="1080" height="1429"', count: 0 });
   tiles.push({ label: 'Faldas', href: '/colecciones/faldas/', photo: '/images/colecciones/faldas.jpg', dimensions: 'width="1080" height="1101"', count: 0 });
+  tiles.push({ label: 'Enterizos', href: '/colecciones/enterizos/', photo: '/images/colecciones/enterizos.jpg', dimensions: 'width="768" height="1024"', count: 0 });
   const saleCover = products.find(p => p.id === 125 && p.category === 'Liquidación') || products.find(p => p.category === 'Liquidación');
   tiles.push({ label: 'Vestidos en liquidación', saleTile: true, href: categoryPath('Liquidación'), photo: image(saleCover), dimensions: dimensions(saleCover), count: products.filter(p => p.category === 'Liquidación').length, kind: 'complement', action: 'Ver ofertas' });
   const tilesMarkup = withWebpPictures(tiles.map(tile => `<a class="category-tile${tile.kind ? ' category-tile--' + tile.kind : ''}" href="${tile.href}" aria-label="Explorar ${escape(tile.label)}, ${tile.count} ${tile.count === 1 ? 'modelo' : 'modelos'}"><img src="${tile.photo}" alt="" ${tile.dimensions} loading="lazy" decoding="async" /><span>${tile.saleTile ? '<em class="liquidation-tile-lead">Vestidos en</em><i class="liquidation-tile-rule" aria-hidden="true"></i><strong class="liquidation-tile-word">LIQUIDACIÓN</strong><em class="liquidation-tile-discount">Hasta un 80% de descuento</em>' : escape(tile.label)}${tile.subtitle ? `<em class="category-tile-subtitle">${escape(tile.subtitle)}</em>` : ''}</span><small>${tile.count} ${tile.count === 1 ? 'modelo' : 'modelos'} · ${tile.action || 'Ver colección'} <b aria-hidden="true">↗</b></small></a>`).join(''));
@@ -154,6 +156,16 @@ module.exports = async function buildSEO(output) {
       title: 'Faldas en Lima | Xiliana Boutique',
       description: 'Explora la colección de faldas de Xiliana Boutique en Jesús María, Lima. Prendas únicas y personalizadas. Consulta medidas, precios y disponibilidad por WhatsApp.',
       photo: './images/colecciones/faldas.jpg',
+      searchLabel: 'Encuentra tu modelo',
+    },
+    {
+      key: 'Enterizos',
+      urlPath: '/colecciones/enterizos/',
+      h1: 'ENTERIZOS',
+      copy: 'Enterizos palazzo y diseños con cortes elegantes que estilizan la figura para cóctel, gala de día o celebración.',
+      title: 'Enterizos en Lima | Xiliana Boutique',
+      description: 'Explora la colección de enterizos de Xiliana Boutique en Jesús María, Lima. Prendas únicas y personalizadas. Consulta medidas, precios y disponibilidad por WhatsApp.',
+      photo: './images/colecciones/enterizos.jpg',
       searchLabel: 'Encuentra tu modelo',
     },
   ];

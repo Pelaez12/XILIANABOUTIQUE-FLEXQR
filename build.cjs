@@ -26,7 +26,7 @@ function copy(source, relative) {
 const assets = new Set([
   ...products.flatMap(product => product.photos.map(photo => photo.src)),
   ...accessories.flatMap(accessory => accessory.fotos_web),
-  'images/colecciones/bandage.jpg', 'images/colecciones/brallete.jpg', 'images/colecciones/faldas.jpg',
+  'images/colecciones/bandage.jpg', 'images/colecciones/brallete.jpg', 'images/colecciones/faldas.jpg', 'images/colecciones/enterizos.jpg',
   'images/xiliana-logo-gold-black.png', 'images/xiliana-video.mp4',
   'images/foto-pendiente.svg', 'images/antonio-grau-presentacion.webp',
   ...['instagram', 'tiktok', 'googlemaps', 'whatsapp'].map(name => `images/social/${name}.svg`),

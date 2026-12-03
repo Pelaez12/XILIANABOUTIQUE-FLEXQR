@@ -14,6 +14,7 @@ const COLLECTION_BY_SLUG = new Map([
   ['/colecciones/accesorios', 'Accesorios'],
   ['/colecciones/brallete', 'Brallete'],
   ['/colecciones/faldas', 'Faldas'],
+  ['/colecciones/enterizos', 'Enterizos'],
   ['/colecciones/liquidacion', 'Liquidación'],
 ]);
 
@@ -39,6 +40,10 @@ const CATALOG_CATEGORY_ALIASES = new Map([
   ['bralet', 'Brallete'],
   ['faldas', 'Faldas'],
   ['falda', 'Faldas'],
+  ['enterizos', 'Enterizos'],
+  ['enterizo', 'Enterizos'],
+  ['jumpsuit', 'Enterizos'],
+  ['jumpsuits', 'Enterizos'],
   ['liquidacion', 'Liquidación'],
   ['liquidación', 'Liquidación'],
 ]);
@@ -957,7 +962,7 @@ function buildLiveRecommendationsSection(currentItem, fallbackLocations, itemsPo
 
   const headingWrap = document.createElement('div');
   headingWrap.className = 'recommendations-heading';
-  const isClothingPiece = normCurrentCat === 'Brallete' || normCurrentCat === 'Faldas';
+  const isClothingPiece = normCurrentCat === 'Brallete' || normCurrentCat === 'Faldas' || normCurrentCat === 'Enterizos';
   const titleDiv = document.createElement('div');
   const h2 = document.createElement('h2');
   h2.id = 'recommendations-title';

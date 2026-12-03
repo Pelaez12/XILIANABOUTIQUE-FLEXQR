@@ -1482,12 +1482,12 @@ export function buildLiveCard(item, fallbackLocations = [], pool = null) {
 
 async function fetchCatalogState() {
   try {
-    const response = await fetch(feedEndpoint, { credentials: 'omit' });
+    const response = await fetch(feedEndpoint, { credentials: 'omit', cache: 'no-store' });
     if (response.ok) return await response.json();
   } catch {
     // Fallback al endpoint clásico si catalog-feed no respondiera
   }
-  const fallback = await fetch(legacyEndpoint, { credentials: 'omit' });
+  const fallback = await fetch(legacyEndpoint, { credentials: 'omit', cache: 'no-store' });
   if (!fallback.ok) throw new Error('Disponibilidad no disponible');
   return await fallback.json();
 }

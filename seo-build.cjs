@@ -97,7 +97,7 @@ module.exports = async function buildSEO(output) {
       '<script type="module" src="/order-trigger.js?v=colors-sync-20261128"></script>',
       pageOpts.hasGallery ? '<script type="module" src="/gallery.js?v=colors-sync-20261128"></script>' : '',
       pageOpts.hasSearch ? '<script type="module" src="/collection-search.js?v=colors-sync-20261128"></script>' : '',
-      '<script type="module" src="/stock-availability.js?v=enterizos-20261203"></script>',
+      '<script type="module" src="/stock-availability.js?v=front5-20261203"></script>',
     ].filter(Boolean).join('');
     return `<!doctype html><html lang="es-PE"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content="${escape(description)}" /><meta name="robots" content="index,follow,max-image-preview:large" /><meta name="theme-color" content="#111111" /><title>${escape(title)}</title><link rel="preconnect" href="https://stock.comunidadfortaleza.com" crossorigin /><link rel="icon" type="image/png" href="/images/xiliana-logo-gold-black.png" /><link rel="stylesheet" href="/styles.css" /><link rel="stylesheet" href="/experience.css?v=colors-sync-20261128" />${head(title, description, urlPath, photo, data)}</head><body>${header}<main class="seo-product">${body}</main>${footer}${scripts}</body></html>`;
   };

@@ -483,7 +483,7 @@ picture{display:contents}
 .xl-color-swatch.is-out{opacity:.42;position:relative}
 .xl-card-swatch-count{font-size:11px;font-weight:600;color:#625c53;margin-left:2px}
 .xl-card-sizes{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
-.xl-size-pill{min-width:26px;height:22px;padding:0 6px;border:1px solid #d7d1c7;border-radius:3px;background:#faf9f6;color:#272420;font:600 10.5px/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.xl-size-pill{min-width:26px;height:22px;padding:0 6px;border:1px solid #d7d1c7;border-radius:3px;background:#faf9f6;color:#272420;font:600 10.5px/1 Arial,Helvetica,sans-serif;text-transform:uppercase;cursor:pointer}
 .xl-size-pill.is-selected{background:#151515;color:#fff;border-color:#151515}
 .xl-size-pill.is-out{opacity:.45;text-decoration:line-through}
 
@@ -701,10 +701,19 @@ picture{display:contents}
   border-radius:10px;
 }
 .category-tile::after{
-  background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.52) 72%,rgba(0,0,0,.76) 100%);
+  background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.52) 74%,rgba(0,0,0,.78) 100%);
 }
 .category-tile img{
-  object-position:center 18%;
+  object-position:center 12%;
+}
+.category-tile small{
+  text-wrap:balance;
+}
+.category-tile small b{
+  white-space:nowrap;
+}
+.xl-size-tile{
+  text-transform:uppercase;
 }
 
 @media(max-width:900px){
@@ -856,7 +865,7 @@ picture{display:contents}
     padding:0 5px;
     font-size:9.5px;
   }
-  /* Portada: todas las tarjetas de colección visibles y proporcionadas en móvil */
+  /* Portada: TODAS las 10 tarjetas de colección visibles y del mismo tamaño 3:4 en 2 columnas */
   .category-showcase{
     padding:34px 12px 44px;
   }
@@ -873,13 +882,16 @@ picture{display:contents}
     gap:12px 10px;
   }
   .category-showcase-grid .category-tile,
-  .category-showcase-grid .category-tile:nth-child(n){
+  .category-showcase-grid .category-tile:nth-child(n),
+  .category-showcase-grid .category-tile:last-child:nth-child(3n + 1){
     grid-column:auto;
+    width:100%;
+    justify-self:stretch;
     aspect-ratio:3/4;
-    border-radius:8px;
+    border-radius:10px;
   }
   .category-showcase-grid .category-tile:last-child:nth-child(odd){
-    grid-column:1/-1;
+    grid-column:1 / -1;
     width:calc(50% - 5px);
     justify-self:center;
   }
@@ -887,20 +899,37 @@ picture{display:contents}
     left:8px;
     right:8px;
     bottom:21%;
-    font-size:clamp(16px,4.8vw,24px);
-    line-height:1.1;
+    font-size:clamp(16px,4.6vw,23px);
+    line-height:1.08;
   }
   .category-tile--accessories>span,
   .category-tile--complement>span{
-    font-size:clamp(15px,4.2vw,22px);
+    font-size:clamp(14.5px,4.1vw,21px);
   }
   .category-tile small{
     left:6px;
     right:6px;
-    bottom:6%;
-    font-size:9px;
-    line-height:1.4;
-    letter-spacing:.05em;
+    bottom:5.5%;
+    font-size:8.5px;
+    line-height:1.35;
+    letter-spacing:.035em;
+  }
+  .whatsapp-help{
+    left:10px;
+    bottom:12px;
+    padding:8px 12px;
+    gap:8px;
+  }
+  .whatsapp-help img{
+    width:30px;
+    height:30px;
+  }
+  .whatsapp-help strong{
+    font-size:12px;
+  }
+  .whatsapp-help small{
+    font-size:10px;
+    margin-top:2px;
   }
   .recommendations-grid{
     grid-auto-columns:min(62%,210px);

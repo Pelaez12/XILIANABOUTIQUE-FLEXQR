@@ -109,4 +109,13 @@ assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('/colec
 assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('/colecciones/faldas/'));
 assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('/colecciones/enterizos/'));
 assert(!fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('data-id="58"'));
-console.log(`SEO validado: ${expectedPages} páginas, ${expectedPages} bloques JSON-LD, ${galleryPhotos} imágenes de sitemap y todos los enlaces locales presentes.`);
+assert(fs.readFileSync(path.join(output, 'robots.txt'), 'utf8').includes('Disallow: /ordenar/'));
+assert(sitemap.includes('<lastmod>') && sitemap.includes('<priority>1.0</priority>') && sitemap.includes('<image:title>'));
+assert(fs.existsSync(path.join(output, 'llms.txt')), 'Falta llms.txt para buscadores de IA');
+const cfg = require('./site-config.json');
+if (cfg.indexNowKey) {
+  assert(fs.existsSync(path.join(output, `${cfg.indexNowKey}.txt`)), 'Falta archivo llave IndexNow');
+}
+assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('"@type":"FAQPage"'));
+assert(fs.readFileSync(path.join(output, 'index.html'), 'utf8').includes('"@type":"GeoCoordinates"'));
+console.log(`SEO validado: ${expectedPages} páginas, ${expectedPages} bloques JSON-LD, ${galleryPhotos} imágenes de sitemap, robots.txt, llms.txt e IndexNow.`);

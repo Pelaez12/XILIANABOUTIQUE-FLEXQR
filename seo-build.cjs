@@ -17,19 +17,88 @@ module.exports = async function buildSEO(output) {
   const { recommendProducts } = await loadModule('recommendations.js');
   const dimensions = p => p.photos.length ? `width="${p.photos[0].width}" height="${p.photos[0].height}"` : 'width="900" height="1200"';
   const image = product => displayImage(product).replace(/^\.\//, '/');
+  const buildDate = new Date().toISOString().slice(0, 10);
+  const priceValidUntil = `${Number(buildDate.slice(0, 4)) + 1}-12-31`;
+  const brand = { '@type': 'Brand', name: config.name };
   const business = {
-    '@type': 'ClothingStore', '@id': `${base}/#boutique`, name: config.name, url: `${base}/`,
+    '@type': 'ClothingStore', '@id': `${base}/#boutique`, name: config.name,
+    alternateName: ['Xiliana Boutique by Antonio Grau', 'Xiliana Boutique Lima'],
+    slogan: 'Solo una vida para lucirte.',
+    description: config.description,
+    url: `${base}/`,
     telephone: config.telephone, email: config.email,
-    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], opens: '11:00', closes: '20:00' }],
+    priceRange: 'S/ 89 - S/ 799',
+    currenciesAccepted: 'PEN',
+    paymentAccepted: 'Efectivo, Yape, Plin, Tarjeta de crédito, Tarjeta de débito, Transferencia bancaria',
+    areaServed: [
+      { '@type': 'City', name: 'Lima' },
+      { '@type': 'AdministrativeArea', name: 'Jesús María, Lima' },
+      { '@type': 'Country', name: 'Perú' },
+    ],
+    knowsAbout: ['Vestidos de gala en Lima', 'Vestidos de fiesta', 'Vestidos largos', 'Vestidos cortos con brillo', 'Vestidos bandage', 'Enterizos elegantes', 'Bralletes', 'Faldas de fiesta', 'Accesorios de fantasía', 'Moda femenina en Perú'],
+    openingHoursSpecification: [
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], opens: '11:00', closes: '20:00' }
+    ],
     logo: absolute('./images/xiliana-logo-gold-black.png'), image: absolute('./images/xiliana-logo-gold-black.png'),
     address: { '@type': 'PostalAddress', streetAddress: 'Avenida Horacio Urteaga 1438, Tienda 166, Centro Comercial El Rey', addressLocality: 'Jesús María', addressRegion: 'Lima', postalCode: '15072', addressCountry: 'PE' },
+    geo: { '@type': 'GeoCoordinates', latitude: -12.0753298, longitude: -77.0504156 },
+    department: [
+      {
+        '@type': 'ClothingStore',
+        name: 'Xiliana Boutique · Shopping Way',
+        telephone: config.telephone,
+        address: { '@type': 'PostalAddress', streetAddress: 'Jirón Mariscal Luzuriaga 442, Tienda 9, Shopping Way', addressLocality: 'Jesús María', addressRegion: 'Lima', postalCode: '15072', addressCountry: 'PE' },
+      },
+    ],
     sameAs: ['https://www.instagram.com/xilianaboutiqueof/', 'https://www.tiktok.com/@xilianaboutique'],
     hasMap: 'https://www.google.com/maps/search/?api=1&query=Xiliana%20Boutique%20Horacio%20Urteaga%201438%20Jes%C3%BAs%20Mar%C3%ADa'
   };
-  const website = { '@type': 'WebSite', '@id': `${base}/#website`, name: config.name, url: `${base}/`, inLanguage: 'es-PE', publisher: { '@id': business['@id'] } };
-  const head = (title, description, urlPath, photo, data) => `
+  const website = {
+    '@type': 'WebSite', '@id': `${base}/#website`, name: config.name, alternateName: 'Xiliana Boutique Lima',
+    url: `${base}/`, inLanguage: 'es-PE', publisher: { '@id': business['@id'] },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${base}/colecciones/gala/?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+  const homeFaq = {
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: '¿Dónde queda Xiliana Boutique en Lima?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Nuestra tienda principal está en Av. Horacio Urteaga 1438, Tienda 166, Centro Comercial El Rey (Jesús María, Lima), y también contamos con nuestra sede en Shopping Way, Jr. Mariscal Luzuriaga 442, Tienda 9, Jesús María. Atendemos de lunes a sábado de 11:00 a. m. a 8:00 p. m. y domingos previa cita.' },
+      },
+      {
+        '@type': 'Question',
+        name: '¿Qué tipos de vestidos y prendas de moda ofrece Xiliana Boutique?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Ofrecemos vestidos largos de gala, vestidos largos de fiesta, vestidos cortos con brillo, vestidos cortos casuales y de cóctel, vestidos bandage, enterizos elegantes, bralletes con pedrería, faldas de noche, accesorios de fantasía y una sección de liquidación con hasta 80% de descuento.' },
+      },
+      {
+        '@type': 'Question',
+        name: '¿Hacen envíos de vestidos a todo Lima y provincias del Perú?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Sí. Realizamos entregas rápidas en todo Lima Metropolitana, recojo en nuestras tiendas de Jesús María y envíos seguros a todas las provincias del Perú coordinados directamente por WhatsApp al +51 930 527 248.' },
+      },
+      {
+        '@type': 'Question',
+        name: '¿Brindan asesoría de imagen y confirmación de tallas o medidas?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Sí. Nuestro equipo te asesora por WhatsApp o en tienda para elegir el vestido, color, talla y accesorios ideales según tu ocasión, medidas y silueta.' },
+      },
+    ],
+  };
+  const defaultKeywords = 'Xiliana Boutique, vestidos de gala Lima, vestidos de fiesta Jesús María, vestidos largos Lima, vestidos cortos con brillo, vestidos bandage Perú, enterizos elegantes Lima, moda femenina Lima, boutique de vestidos Perú';
+  const head = (title, description, urlPath, photo, data, metaOpts = {}) => `
     <link rel="canonical" href="${escape(base + urlPath)}" />
-    <meta property="og:type" content="website" />
+    <link rel="alternate" hreflang="es-PE" href="${escape(base + urlPath)}" />
+    <link rel="alternate" hreflang="x-default" href="${escape(base + urlPath)}" />
+    <meta name="keywords" content="${escape(metaOpts.keywords || defaultKeywords)}" />
+    <meta name="author" content="Xiliana Boutique by Antonio Grau" />
+    <meta name="geo.region" content="PE-LIM" />
+    <meta name="geo.placename" content="Jesús María, Lima, Perú" />
+    <meta name="geo.position" content="-12.07533;-77.05042" />
+    <meta name="ICBM" content="-12.07533, -77.05042" />
+    <meta property="og:type" content="${escape(metaOpts.ogType || 'website')}" />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content="${escape(config.name)}" />
     <meta property="og:title" content="${escape(title)}" />
@@ -99,12 +168,12 @@ module.exports = async function buildSEO(output) {
       pageOpts.hasSearch ? '<script type="module" src="/collection-search.js?v=colors-sync-20261128"></script>' : '',
       '<script type="module" src="/stock-availability.js?v=front5-20261203"></script>',
     ].filter(Boolean).join('');
-    return `<!doctype html><html lang="es-PE"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content="${escape(description)}" /><meta name="robots" content="index,follow,max-image-preview:large" /><meta name="theme-color" content="#111111" /><title>${escape(title)}</title><link rel="preconnect" href="https://stock.comunidadfortaleza.com" crossorigin /><link rel="icon" type="image/png" href="/images/xiliana-logo-gold-black.png" /><link rel="stylesheet" href="/styles.css" /><link rel="stylesheet" href="/experience.css?v=cards-mobile-v2-20261204" />${head(title, description, urlPath, photo, data)}</head><body>${header}<main class="seo-product">${body}</main>${footer}${scripts}</body></html>`;
+    return `<!doctype html><html lang="es-PE"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content="${escape(description)}" /><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" /><meta name="theme-color" content="#111111" /><title>${escape(title)}</title><link rel="preconnect" href="https://stock.comunidadfortaleza.com" crossorigin /><link rel="icon" type="image/png" href="/images/xiliana-logo-gold-black.png" /><link rel="stylesheet" href="/styles.css" /><link rel="stylesheet" href="/experience.css?v=cards-mobile-v2-20261204" />${head(title, description, urlPath, photo, data, pageOpts)}</head><body>${header}<main class="seo-product">${body}</main>${footer}${scripts}</body></html>`;
   };
   const ordered = products.filter(p => !p.photoPending).sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.id - b.id);
   let homepage = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
   homepage = homepage.replace('<!-- CONTACT:VISIT -->', fs.readFileSync(path.join(__dirname, 'contact-block.html'), 'utf8'));
-  homepage = homepage.replace('<!-- SEO:HEAD -->', head(config.title, config.description, '/', './images/xiliana-logo-gold-black.png', [business, website, { '@type': 'CollectionPage', '@id': `${base}/#catalogo`, url: `${base}/`, name: config.title, inLanguage: 'es-PE', isPartOf: { '@id': website['@id'] }, mainEntity: itemList(ordered) }]));
+  homepage = homepage.replace('<!-- SEO:HEAD -->', head(config.title, config.description, '/', './images/xiliana-logo-gold-black.png', [business, website, homeFaq, { '@type': 'CollectionPage', '@id': `${base}/#catalogo`, url: `${base}/`, name: config.title, inLanguage: 'es-PE', isPartOf: { '@id': website['@id'] }, mainEntity: itemList(ordered) }]));
   homepage = withWebpPictures(homepage);
   const pendientes = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/accessories.json'), 'utf8'));
   const showcaseCategories = categories.filter(c => c !== 'Todos' && c !== 'Liquidación');
@@ -125,7 +194,7 @@ module.exports = async function buildSEO(output) {
   const tilesMarkup = withWebpPictures(tiles.map(tile => `<a class="category-tile${tile.kind ? ' category-tile--' + tile.kind : ''}" href="${tile.href}" aria-label="Explorar ${escape(tile.label)}, ${tile.count} ${tile.count === 1 ? 'modelo' : 'modelos'}"><img src="${tile.photo}" alt="" ${tile.dimensions} loading="lazy" decoding="async" /><span>${tile.saleTile ? '<em class="liquidation-tile-lead">Vestidos en</em><i class="liquidation-tile-rule" aria-hidden="true"></i><strong class="liquidation-tile-word">LIQUIDACIÓN</strong><em class="liquidation-tile-discount">Hasta un 80% de descuento</em>' : escape(tile.label)}${tile.subtitle ? `<em class="category-tile-subtitle">${escape(tile.subtitle)}</em>` : ''}</span><small>${tile.count} ${tile.count === 1 ? 'modelo' : 'modelos'} · ${tile.action || 'Ver colección'} <b aria-hidden="true">↗</b></small></a>`).join(''));
   homepage = homepage.replace('<div class="category-showcase-grid" id="category-showcase-grid"></div>', `<div class="category-showcase-grid" id="category-showcase-grid">${tilesMarkup}</div>`);
   write('index.html', homepage);
-  const urls = [{ path: '/', images: [] }];
+  const urls = [{ path: '/', images: [], changefreq: 'daily', priority: '1.0' }];
   for (const category of categories.filter(c => c !== 'Todos')) {
     const items = ordered.filter(p => p.category === category);
     const collectionNames = {Gala:'GALA DRESSES',Largos:'VESTIDOS LARGOS','Cortos con brillo':'CORTOS CON BRILLO',Cortos:'VESTIDOS CORTOS',Bandage:'BANDAGE',Liquidación:'OFERTAS · LIQUIDACIÓN'};
@@ -134,8 +203,8 @@ module.exports = async function buildSEO(output) {
     const title = `Vestidos ${category.toLowerCase()} en Lima | Xiliana Boutique`;
     const description = `Explora ${items.length} vestidos de la colección ${category.toLowerCase()} de Xiliana Boutique en Jesús María, Lima. Prendas únicas y personalizadas. Consulta medidas, precios y disponibilidad por WhatsApp.`;
     const data = [business, website, { '@type': 'CollectionPage', url: base + urlPath, name: title, inLanguage: 'es-PE', mainEntity: itemList(items) }, breadcrumbs([['Inicio', '/'], [category, urlPath]])];
-    write(urlPath.slice(1) + 'index.html', shell(title, description, urlPath, items.length ? displayImage(items[0]) : './images/xiliana-logo-gold-black.png', data, `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / ${escape(category)}</nav><header class="collection-heading"><h1>${escape(collectionNames[category])}</h1><p>${escape(collectionCopy[category])}</p></header>${categoryLinks}<div class="collection-tools"><p class="collection-count" id="collection-count" role="status" aria-live="polite">${items.length} modelos en esta colección</p><div class="collection-search" hidden><label for="collection-query">Encuentra tu vestido</label><div class="collection-search-field"><input id="collection-query" type="search" placeholder="Buscar por nombre o color" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="collection-suggestions" /><span aria-hidden="true">⌕</span></div><ul id="collection-suggestions" class="collection-suggestions" role="listbox" aria-label="Vestidos sugeridos" hidden></ul></div></div><div class="product-grid collection-products" id="collection-products">${cards(items)}</div><div class="collection-empty" hidden><h2>No encontramos ese vestido.</h2><p>Prueba con otro nombre o color, o vuelve a ver la colección completa.</p><button type="button" class="button button-dark" id="clear-collection-search">Ver todos los modelos</button></div>`, { hasSearch: true }));
-    urls.push({ path: urlPath, images: [] });
+    write(urlPath.slice(1) + 'index.html', shell(title, description, urlPath, items.length ? displayImage(items[0]) : './images/xiliana-logo-gold-black.png', data, `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / ${escape(category)}</nav><header class="collection-heading"><h1>${escape(collectionNames[category])}</h1><p>${escape(collectionCopy[category])}</p></header>${categoryLinks}<div class="collection-tools"><p class="collection-count" id="collection-count" role="status" aria-live="polite">${items.length} modelos en esta colección</p><div class="collection-search" hidden><label for="collection-query">Encuentra tu vestido</label><div class="collection-search-field"><input id="collection-query" type="search" placeholder="Buscar por nombre o color" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="collection-suggestions" /><span aria-hidden="true">⌕</span></div><ul id="collection-suggestions" class="collection-suggestions" role="listbox" aria-label="Vestidos sugeridos" hidden></ul></div></div><div class="product-grid collection-products" id="collection-products">${cards(items)}</div><div class="collection-empty" hidden><h2>No encontramos ese vestido.</h2><p>Prueba con otro nombre o color, o vuelve a ver la colección completa.</p><button type="button" class="button button-dark" id="clear-collection-search">Ver todos los modelos</button></div>`, { hasSearch: true, keywords: `vestidos ${category.toLowerCase()} Lima, vestidos ${category.toLowerCase()} Jesús María, Xiliana Boutique, moda femenina Perú` }));
+    urls.push({ path: urlPath, images: [], changefreq: 'daily', priority: '0.9' });
   }
   const extraCollections = [
     {
@@ -171,8 +240,8 @@ module.exports = async function buildSEO(output) {
   ];
   for (const col of extraCollections) {
     const data = [business, website, { '@type': 'CollectionPage', url: base + col.urlPath, name: col.title, inLanguage: 'es-PE', mainEntity: { '@type': 'ItemList', itemListElement: [] } }, breadcrumbs([['Inicio', '/'], [col.key, col.urlPath]])];
-    write(col.urlPath.slice(1) + 'index.html', shell(col.title, col.description, col.urlPath, col.photo, data, `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / ${escape(col.key)}</nav><header class="collection-heading"><h1>${escape(col.h1)}</h1><p>${escape(col.copy)}</p></header>${categoryLinks}<div class="collection-tools"><p class="collection-count" id="collection-count" role="status" aria-live="polite">0 modelos en esta colección</p><div class="collection-search" hidden><label for="collection-query">${escape(col.searchLabel)}</label><div class="collection-search-field"><input id="collection-query" type="search" placeholder="Buscar por nombre o color" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="collection-suggestions" /><span aria-hidden="true">⌕</span></div><ul id="collection-suggestions" class="collection-suggestions" role="listbox" aria-label="Modelos sugeridos" hidden></ul></div></div><div class="product-grid collection-products" id="collection-products"></div><div class="collection-empty" hidden><h2>No encontramos ese modelo.</h2><p>Prueba con otro nombre o color, o vuelve a ver la colección completa.</p><button type="button" class="button button-dark" id="clear-collection-search">Ver todos los modelos</button></div>`, { hasSearch: true }));
-    urls.push({ path: col.urlPath, images: [] });
+    write(col.urlPath.slice(1) + 'index.html', shell(col.title, col.description, col.urlPath, col.photo, data, `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / ${escape(col.key)}</nav><header class="collection-heading"><h1>${escape(col.h1)}</h1><p>${escape(col.copy)}</p></header>${categoryLinks}<div class="collection-tools"><p class="collection-count" id="collection-count" role="status" aria-live="polite">0 modelos en esta colección</p><div class="collection-search" hidden><label for="collection-query">${escape(col.searchLabel)}</label><div class="collection-search-field"><input id="collection-query" type="search" placeholder="Buscar por nombre o color" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="collection-suggestions" /><span aria-hidden="true">⌕</span></div><ul id="collection-suggestions" class="collection-suggestions" role="listbox" aria-label="Modelos sugeridos" hidden></ul></div></div><div class="product-grid collection-products" id="collection-products"></div><div class="collection-empty" hidden><h2>No encontramos ese modelo.</h2><p>Prueba con otro nombre o color, o vuelve a ver la colección completa.</p><button type="button" class="button button-dark" id="clear-collection-search">Ver todos los modelos</button></div>`, { hasSearch: true, keywords: `${col.key.toLowerCase()} Lima, ${col.key.toLowerCase()} de fiesta Perú, Xiliana Boutique, Jesús María` }));
+    urls.push({ path: col.urlPath, images: [], changefreq: 'daily', priority: '0.9' });
   }
   if (!pendientes.length || new Set(pendientes.map(p => p.numero_visible)).size !== pendientes.length || new Set(pendientes.map(p => `${p.nombre}\u0000${p.precio_pen}\u0000${p.numero_visible}`)).size !== pendientes.length) throw new Error('Inventario de accesorios vacío o con identificadores repetidos');
   const pendientesPath = '/colecciones/accesorios/';
@@ -188,8 +257,8 @@ module.exports = async function buildSEO(output) {
   }).join(''));
   const pendientesData = [business, website, { '@type': 'CollectionPage', url: base + pendientesPath, name: pendientesTitle, inLanguage: 'es-PE', mainEntity: { '@type': 'ItemList', itemListElement: pendientes.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nombre })) } }, breadcrumbs([['Inicio', '/'], ['Accesorios', pendientesPath]])];
   const pendientesConFoto = pendientes.filter(p => Array.isArray(p.fotos_web) && p.fotos_web.length).length;
-  write(pendientesPath.slice(1) + 'index.html', shell(pendientesTitle, pendientesDescription, pendientesPath, pendientesConFoto ? pendientes.find(p => Array.isArray(p.fotos_web) && p.fotos_web.length).fotos_web[0] : './images/xiliana-logo-gold-black.png', pendientesData, `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / Accesorios</nav><header class="collection-heading"><h1>ACCESORIOS</h1><p>El detalle que completa tu look. Abre cualquier modelo para ver sus fotos y consultar disponibilidad.</p></header><div class="collection-tools"><p class="collection-count">${pendientes.length} modelos en esta colección</p></div><div class="product-grid collection-products accessories-products">${pendientesCards}</div>`));
-  urls.push({ path: pendientesPath, images: [] });
+  write(pendientesPath.slice(1) + 'index.html', shell(pendientesTitle, pendientesDescription, pendientesPath, pendientesConFoto ? pendientes.find(p => Array.isArray(p.fotos_web) && p.fotos_web.length).fotos_web[0] : './images/xiliana-logo-gold-black.png', pendientesData, `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / Accesorios</nav><header class="collection-heading"><h1>ACCESORIOS</h1><p>El detalle que completa tu look. Abre cualquier modelo para ver sus fotos y consultar disponibilidad.</p></header><div class="collection-tools"><p class="collection-count">${pendientes.length} modelos en esta colección</p></div><div class="product-grid collection-products accessories-products">${pendientesCards}</div>`, { keywords: 'accesorios de fiesta Lima, aretes de gala Perú, pendientes pedrería Jesús María, Xiliana Boutique' }));
+  urls.push({ path: pendientesPath, images: [], changefreq: 'daily', priority: '0.9' });
   write('_redirects', '/colecciones/pendientes/ /colecciones/accesorios/ 301\n');
   for (const p of pendientes) {
     const urlPath = accessoryPath(p);
@@ -197,30 +266,124 @@ module.exports = async function buildSEO(output) {
     const galleryProduct = { name: p.nombre, image: photos[0].src, photos };
     const title = `${p.nombre} | Accesorios Xiliana Boutique`;
     const description = `${p.nombre} en Xiliana Boutique, Jesús María, Lima. Precio de referencia: ${money(p.precio_pen)}. Consulta disponibilidad y entrega por WhatsApp.`;
-    const product = { '@type': 'Product', '@id': base + urlPath + '#producto', url: base + urlPath, name: p.nombre, description, image: photos.map(photo => absolute(photo.src)), category: 'Accesorios', offers: { '@type': 'Offer', url: base + urlPath, priceCurrency: 'PEN', price: Number(p.precio_pen).toFixed(2), seller: { '@id': business['@id'] } } };
-    const data = [business, website, product, breadcrumbs([['Inicio', '/'], ['Accesorios', pendientesPath], [p.nombre, urlPath]])];
     const accDisplayCode = String(p.numero_visible).toUpperCase();
+    const product = {
+      '@type': 'Product', '@id': base + urlPath + '#producto', url: base + urlPath, name: p.nombre, sku: accDisplayCode, brand,
+      description, image: photos.map(photo => absolute(photo.src)), category: 'Accesorios',
+      offers: {
+        '@type': 'Offer', url: base + urlPath, priceCurrency: 'PEN', price: Number(p.precio_pen).toFixed(2),
+        priceValidUntil, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
+        areaServed: 'PE', seller: { '@id': business['@id'] }
+      }
+    };
+    const data = [business, website, product, breadcrumbs([['Inicio', '/'], ['Accesorios', pendientesPath], [p.nombre, urlPath]])];
     const query = encodeURIComponent(`Hola Xiliana Boutique, quiero consultar por el accesorio ${p.nombre} (código ${accDisplayCode}) a ${money(p.precio_pen)}. ¿Está disponible?`);
     const body = `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / <a href="${pendientesPath}">Accesorios</a> / ${escape(p.nombre)}</nav><article class="product-detail accessory-detail">${withWebpPictures(galleryMarkup(galleryProduct))}<div><p class="eyebrow">Xiliana Boutique · Accesorios</p><h1>${escape(p.nombre)}</h1><p class="product-code product-code--detail">Cód. ${escape(accDisplayCode)}</p><p class="price">${money(p.precio_pen)}</p><div class="product-availability"><p><strong>Disponibilidad:</strong> consulta si este accesorio está disponible en tienda.</p><p><strong>Entrega:</strong> coordinamos recojo en boutique o envío a Lima y provincia por WhatsApp.</p></div><a class="button button-dark accessory-whatsapp" href="https://wa.me/51930527248?text=${query}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a><p>Visítanos en Avenida Horacio Urteaga 1438, Tienda 166, Centro Comercial El Rey, Jesús María, Lima, Perú.</p><p class="business-hours">Lunes a sábado: 11:00 a. m. – 8:00 p. m.<br />Domingos: previa cita</p><a href="${pendientesPath}">Ver todos los accesorios ↗</a></div></article>`;
-    write(urlPath.slice(1) + 'index.html', shell(title, description, urlPath, photos[0].src, data, body, { hasGallery: true }));
-    urls.push({ path: urlPath, images: photos.map(photo => photo.src) });
+    write(urlPath.slice(1) + 'index.html', shell(title, description, urlPath, photos[0].src, data, body, { hasGallery: true, ogType: 'product', keywords: `${p.nombre}, accesorios de fiesta Lima, Xiliana Boutique` }));
+    urls.push({ path: urlPath, images: photos.map(photo => ({ src: photo.src, title: `${p.nombre} - Xiliana Boutique Lima` })), changefreq: 'weekly', priority: '0.8' });
   }
   for (const p of products) {
     const urlPath = productPath(p);
     const title = `${p.name} | Xiliana Boutique, Lima`;
     const description = `${p.name} en Xiliana Boutique, Jesús María, Lima. Precio de referencia: ${money(p.price)}. Prenda única y personalizada. Coordina medidas y entrega por WhatsApp.`;
     const photoNote = !p.photos.length && p.id >= 18 ? '<p class="product-note">Foto real pendiente. Consulta el modelo con la boutique.</p>' : '';
-    const product = { '@type': 'Product', '@id': base + urlPath + '#producto', url: base + urlPath, name: p.name, description, ...(p.photos.length ? {image:p.photos.map(photo => absolute(photo.src))} : {}), category: p.category, ...(p.price != null ? {offers: { '@type': 'Offer', url: base + urlPath, priceCurrency: 'PEN', price: p.price.toFixed(2), seller: { '@id': business['@id'] } }} : {}) };
-    const data = [business, website, product, breadcrumbs([['Inicio', '/'], [p.category, categoryPath(p.category)], [p.name, urlPath]])];
     const visibleCode = garmentCode(p);
+    const product = {
+      '@type': 'Product', '@id': base + urlPath + '#producto', url: base + urlPath, name: p.name, sku: visibleCode, brand,
+      description, ...(p.photos.length ? {image:p.photos.map(photo => absolute(photo.src))} : {}), category: p.category,
+      ...(p.price != null ? {
+        offers: {
+          '@type': 'Offer', url: base + urlPath, priceCurrency: 'PEN', price: p.price.toFixed(2),
+          priceValidUntil, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
+          areaServed: 'PE', seller: { '@id': business['@id'] }
+        }
+      } : {})
+    };
+    const data = [business, website, product, breadcrumbs([['Inicio', '/'], [p.category, categoryPath(p.category)], [p.name, urlPath]])];
     const query = encodeURIComponent(`Hola Xiliana Boutique, quiero consultar por ${p.name} (código ${visibleCode}). Entiendo que es una prenda única y personalizada. Quisiera coordinar medidas y consultar disponibilidad.`);
     const body = `<nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a> / <a href="${categoryPath(p.category)}">${escape(p.category)}</a> / ${escape(p.name)}</nav><article class="product-detail">${withWebpPictures(galleryMarkup(p))}<div><p class="eyebrow">Xiliana Boutique · ${saleCategory(p)}</p><h1>${escape(p.name)}</h1><p class="product-code product-code--detail">Cód. ${escape(visibleCode)}</p><p class="price${isSale(p) ? ' price--sale' : ''}">${money(p.price)}${p.originalPrice ? `<del>${money(p.originalPrice)}</del>` : ''}${discount(p) ? `<span class="discount-label">Ahorras ${discount(p)}%</span>` : ''}</p><div class="product-availability"><p><strong>Disponibilidad:</strong> consulta si este modelo está en tienda.</p><p><strong>Medidas y ajustes:</strong> te asesoramos antes de comprar. Confirma con la boutique las medidas disponibles y si admite ajustes.</p><p>Envíos a Lima y provincia. Entrega y costo se confirman por WhatsApp.</p></div>${p.note ? `<p>${escape(p.note)}</p>` : ''}${p.imageNote ? `<p class="image-warning">${escape(p.imageNote)}</p>` : ''}${photoNote}<div class="order-shortcuts"><button type="button" class="button button-dark" data-order-id="${p.id}" data-product-code="${escape(visibleCode)}">Consultar disponibilidad ↗</button><button type="button" class="button order-visit" data-order-id="${p.id}" data-product-code="${escape(visibleCode)}" data-order-visit>Ver en tienda ↗</button></div><noscript><a href="https://wa.me/51930527248?text=${query}">Consultar por WhatsApp ↗</a></noscript><p>Visítanos en Avenida Horacio Urteaga 1438, Tienda 166, Centro Comercial El Rey, Jesús María, Lima, Perú.</p><p class="business-hours">Lunes a sábado: 11:00 a. m. – 8:00 p. m.<br />Domingos: previa cita</p><a href="${categoryPath(p.category)}">Explorar ${escape(p.category.toLowerCase())} ↗</a></div></article>`;
-    write(urlPath.slice(1) + 'index.html', shell(title, description, urlPath, displayImage(p), data, body + recommendations(p), { hasGallery: true }));
-    urls.push({ path: urlPath, images: p.photos.map(photo => photo.src) });
+    write(urlPath.slice(1) + 'index.html', shell(title, description, urlPath, displayImage(p), data, body + recommendations(p), { hasGallery: true, ogType: 'product', keywords: `${p.name}, vestidos ${p.category.toLowerCase()} Lima, Xiliana Boutique, moda Perú` }));
+    urls.push({ path: urlPath, images: p.photos.map(photo => ({ src: photo.src, title: `${p.name} - Xiliana Boutique Lima` })), changefreq: 'weekly', priority: '0.8' });
   }
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(u => `<url><loc>${escape(base + u.path)}</loc>${u.images.map(i => `<image:image><image:loc>${escape(absolute(i))}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`;
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(u => `<url><loc>${escape(base + u.path)}</loc><lastmod>${buildDate}</lastmod><changefreq>${u.changefreq || 'weekly'}</changefreq><priority>${u.priority || '0.8'}</priority>${u.images.map(i => { const src = typeof i === 'string' ? i : i.src; const imgTitle = typeof i === 'string' ? '' : i.title; return `<image:image><image:loc>${escape(absolute(src))}</image:loc>${imgTitle ? `<image:title>${escape(imgTitle)}</image:title>` : ''}</image:image>`; }).join('')}</url>`).join('\n')}\n</urlset>\n`;
   write('sitemap.xml', sitemap);
-  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
-  write('404.html', `<!doctype html><html lang="es-PE"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Página no encontrada | Xiliana Boutique</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/experience.css"></head><body>${header}<main class="seo-product"><h1>No encontramos esta página.</h1><p>Explora nuestra colección de vestidos o consulta con la boutique.</p><a class="button button-dark" href="/">Volver al catálogo ↗</a></main>${footer}</body></html>`);
-  console.log(`SEO preparado para ${base}: ${urls.length} páginas, sitemap de imágenes y robots.txt.`);
+  write('robots.txt', [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: Googlebot',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: Googlebot-Image',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: Bingbot',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: OAI-SearchBot',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: ChatGPT-User',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: PerplexityBot',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: ClaudeBot',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    'User-agent: Applebot',
+    'Allow: /',
+    'Disallow: /ordenar/',
+    '',
+    `Sitemap: ${base}/sitemap.xml`,
+    '',
+  ].join('\n'));
+  write('llms.txt', [
+    `# ${config.name} — Boutique de Vestidos de Gala y Moda Femenina en Lima, Perú`,
+    '',
+    `> ${config.description}`,
+    '',
+    '## Identidad y sedes en Lima',
+    '- Marca: Xiliana Boutique by Antonio Grau ("Solo una vida para lucirte.")',
+    '- Tienda principal: Av. Horacio Urteaga 1438, Tienda 166, Centro Comercial El Rey, Jesús María, Lima, Perú',
+    '- Sede Shopping Way: Jr. Mariscal Luzuriaga 442, Tienda 9, Shopping Way, Jesús María, Lima, Perú',
+    `- WhatsApp y asesoría personalizada: ${config.telephone} (https://wa.me/51930527248)`,
+    `- Correo: ${config.email}`,
+    '- Horario: Lunes a sábado de 11:00 a. m. a 8:00 p. m.; domingos previa cita.',
+    '- Envíos: Lima Metropolitana y envíos a todas las provincias del Perú.',
+    '- Medios de pago: Efectivo, Yape, Plin, tarjeta de crédito/débito y transferencia.',
+    '',
+    '## Colecciones oficiales',
+    `- [Portada y catálogo general](${base}/)`,
+    `- [Vestidos de Gala](${base}/colecciones/gala/)`,
+    `- [Vestidos Largos](${base}/colecciones/largos/)`,
+    `- [Vestidos Cortos con Brillo](${base}/colecciones/cortos-con-brillo/)`,
+    `- [Vestidos Cortos](${base}/colecciones/cortos/)`,
+    `- [Vestidos Bandage](${base}/colecciones/bandage/)`,
+    `- [Enterizos Elegantes](${base}/colecciones/enterizos/)`,
+    `- [Bralletes](${base}/colecciones/brallete/)`,
+    `- [Faldas de Fiesta](${base}/colecciones/faldas/)`,
+    `- [Accesorios de Fantasía](${base}/colecciones/accesorios/)`,
+    `- [Ofertas y Liquidación](${base}/colecciones/liquidacion/)`,
+    '',
+    '## Redes oficiales y mapa del sitio',
+    '- Instagram: https://www.instagram.com/xilianaboutiqueof/',
+    '- TikTok: https://www.tiktok.com/@xilianaboutique',
+    `- Sitemap XML: ${base}/sitemap.xml`,
+    '',
+  ].join('\n'));
+  if (config.indexNowKey) {
+    write(`${config.indexNowKey}.txt`, `${config.indexNowKey}\n`);
+  }
+  write('404.html', `<!doctype html><html lang="es-PE"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Página no encontrada | Xiliana Boutique</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/experience.css?v=cards-mobile-v2-20261204"></head><body>${header}<main class="seo-product"><h1>No encontramos esta página.</h1><p>Explora nuestra colección de vestidos o consulta con la boutique.</p><a class="button button-dark" href="/">Volver al catálogo ↗</a></main>${footer}</body></html>`);
+  console.log(`SEO preparado para ${base}: ${urls.length} páginas, sitemap de imágenes, robots.txt, llms.txt e IndexNow.`);
 };
